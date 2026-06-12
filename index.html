@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luna - Personal Trainer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- VARIABLES DE COLOR (CAMBIADO A ROJO) --- */
+        :root {
+            /* Fondo con degradado oscuro y destello rojo de fondo */
+            --bg-principal: radial-gradient(circle at center, #1a0505 0%, #070708 100%);
+            --bg-body-fallback: #070708;
+            --bg-tarjeta: #121113;
+            --bg-modal: #141213;
+            --bg-badge: rgba(239, 68, 68, 0.12);
+            --bg-cerrar: #1f1a1b;
+            --acento: #ef4444; /* Rojo vibrante */
+            --acento-hover: #f87171; /* Rojo más claro para hover */
+            --texto-blanco: #f4f4f5;
+            --texto-mutado: #a1a1aa;
+            --borde: rgba(255, 255, 255, 0.06);
+            --shadow-modal: rgba(0, 0, 0, 0.6);
+            --shadow-tarjeta: rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- VARIABLES PARA EL MODO CLARO --- */
+        [data-theme="light"] {
+            --bg-principal: linear-gradient(135deg, #fef2f2 0%, #f4f4f5 100%);
+            --bg-body-fallback: #f4f4f5;
+            --bg-tarjeta: #ffffff;
+            --bg-modal: #ffffff;
+            --bg-badge: rgba(239, 68, 68, 0.08);
+            --bg-cerrar: #f4e4e4;
+            --acento: #dc2626; 
+            --acento-hover: #b91c1c;
+            --texto-blanco: #09090b; 
+            --texto-mutado: #71717a;
+            --borde: rgba(0, 0, 0, 0.06);
+            --shadow-modal: rgba(0, 0, 0, 0.15);
+            --shadow-tarjeta: rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        body {
+            background: var(--bg-body-fallback);
+            background: var(--bg-principal);
+            background-attachment: fixed;
+            color: var(--texto-blanco);
+            padding: 20px 12px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+        }
+
+        /* --- TITULARES --- */
+        h1, h2, h3, .logo-footer, .modal-titulo, .precio-tag {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* --- BOTÓN SELECTOR DE TEMA --- */
+        .theme-toggle {
+            position: absolute;
+            top: 15px;
+            right: 10px;
+            background-color: var(--bg-tarjeta);
+            border: 1px solid var(--borde);
+            color: var(--texto-blanco);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px var(--shadow-tarjeta);
+            z-index: 10;
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.9) rotate(360deg);
+        }
+
+        /* --- HEADER --- */
+        .header {
+            text-align: center;
+            padding: 25px 0 15px 0;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, var(--texto-blanco), var(--acento));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--texto-mutado);
+            font-size: 0.95rem;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* --- CATEGORÍAS PRINCIPALES --- */
+        .categoria-card {
+            background-color: var(--bg-tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 6px 12px -2px var(--shadow-tarjeta);
+            backdrop-filter: blur(4px);
+        }
+
+        .categoria-card:hover {
+            border-color: var(--acento);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -4px rgba(239, 68, 68, 0.25);
+        }
+
+        .categoria-card:active {
+            transform: scale(0.98);
+        }
+
+        .categoria-info h2 {
+            font-size: 1.15rem;
+            letter-spacing: 0.5px;
+            color: var(--acento);
+            margin-bottom: 4px;
+        }
+
+        .categoria-info h3 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            line-height: 1.2;
+            margin-bottom: 6px;
+            letter-spacing: -0.3px;
+        }
+
+        .categoria-info p {
+            color: var(--texto-mutado);
+            font-size: 0.85rem;
+        }
+
+        .flecha-subseccion {
+            color: var(--acento);
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .categoria-card:hover .flecha-subseccion {
+            transform: translateX(4px);
+        }
+
+        /* --- SECCIÓN FAQ (ACORDEÓN INTERACTIVO) --- */
+        .faq-contenedor {
+            background-color: var(--bg-tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 24px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+            box-shadow: 0 6px 12px -2px var(--shadow-tarjeta);
+        }
+
+        .faq-titulo-seccion {
+            font-size: 1.4rem;
+            color: var(--texto-blanco);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            text-align: center;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--borde);
+            padding-bottom: 12px;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .faq-pregunta {
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--texto-blanco);
+            text-align: left;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .faq-pregunta:hover {
+            color: var(--acento);
+        }
+
+        .faq-icono {
+            font-size: 0.8rem;
+            color: var(--acento);
+            transition: transform 0.3s ease;
+        }
+
+        .faq-respuesta {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s cubic-bezier(0, 1, 0, 1);
+            color: var(--texto-mutado);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .faq-item.activo .faq-respuesta {
+            max-height: 300px;
+            transition: max-height 0.3s cubic-bezier(1, 0, 1, 0);
+            padding-top: 6px;
+        }
+
+        .faq-item.activo .faq-icono {
+            transform: rotate(180deg);
+        }
+
+        /* --- CAPA DE FONDO OSCURECIDA (OVERLAY) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 16px;
+        }
+
+        .modal-overlay.activo {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- VENTANA MODAL --- */
+        .modal-content {
+            background-color: var(--bg-modal);
+            width: 100%;
+            max-width: 400px;
+            max-height: 85vh;
+            border-radius: 28px;
+            border: 1px solid var(--borde);
+            overflow-y: auto;
+            transform: scale(0.92) translateY(10px);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 25px -5px var(--shadow-modal);
+        }
+
+        .modal-overlay.activo .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .modal-tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--acento);
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .modal-titulo {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .modal-subtitulo {
+            font-size: 0.85rem;
+            color: var(--texto-mutado);
+            margin-top: 2px;
+        }
+
+        .btn-cerrar {
+            background-color: var(--bg-cerrar);
+            color: var(--texto-blanco);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-cerrar:hover {
+            background-color: var(--acento);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* PRODUCTO INDIVIDUAL / PLANES */
+        .producto-item {
+            background-color: rgba(239, 68, 68, 0.01);
+            border: 1px solid var(--borde);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .producto-imagen-wrapper {
+            width: 100%;
+            height: 180px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .producto-imagen-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(45deg, var(--bg-tarjeta), var(--bg-badge));
+            font-size: 0.9rem;
+            color: var(--texto-mutado);
+            font-weight: 500;
+        }
+
+        .producto-detalles {
+            padding: 20px;
+        }
+
+        .producto-nombre {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+
+        .producto-badges {
+            font-size: 0.7rem;
+            color: var(--texto-mutado);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .producto-descripcion {
+            font-size: 0.85rem;
+            color: var(--texto-mutado);
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        .producto-footer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .precio-tag {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .btn-personalizar {
+            background-color: transparent;
+            color: var(--acento);
+            border: 1px solid var(--acento);
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-personalizar:hover {
+            background-color: var(--acento);
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-footer {
+            border: 2px solid var(--acento);
+            color: var(--acento);
+            font-size: 1.4rem;
+            font-weight: 700;
+            padding: 6px 20px;
+            border-radius: 30px;
+            letter-spacing: 1px;
+        }
+
+        .credits {
+            color: var(--texto-mutado);
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <button class="theme-toggle" id="theme-btn" onclick="cambiarTema()">☀</button>
+
+        <header class="header">
+            <h1>LUNA</h1>
+            <p>¿Estás listo para tu cambio físico? Disfrutá el trayecto.</p>
+        </header>
+
+        <div class="categoria-card" onclick="abrirModal('modal-testimonios')">
+            <div class="categoria-info">
+                <h2>Testimonios</h2>
+                <h3>Personas reales con cambios reales.</h3>
+                <p>Esto no es para cualquiera.</p>
+            </div>
+            <div class="flecha-subseccion">➔</div>
+        </div>
+
+        <div class="categoria-card" onclick="abrirModal('modal-planes')">
+            <div class="categoria-info">
+                <h2>Planes de Entrenamiento</h2>
+                <h3>Sumate a mis alumnos.</h3>
+                <p>Animate a cambiar.</p>
+            </div>
+            <div class="flecha-subseccion">➔</div>
+        </div>
+
+        <div class="faq-contenedor">
+            <h2 class="faq-titulo-seccion">Dudas Frecuentes</h2>
+            
+            <div class="faq-item">
+                <button class="faq-pregunta" onclick="toggleFaq(this)">
+                    ¿Para quiénes son aptos los planes? <span class="faq-icono">▼</span>
+                </button>
+                <div class="faq-respuesta">
+                    Tanto si sos principiante absoluto como si ya venís entrenando hace tiempo. Los planes se arman 100% a tu medida, adaptándose a tu nivel actual y a las herramientas que tengas.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-pregunta" onclick="toggleFaq(this)">
+                    ¿Necesito ir a un gimnasio sí o sí? <span class="faq-icono">▼</span>
+                </button>
+                <div class="faq-respuesta">
+                    No necesariamente. Si preferís entrenar en tu casa o en una plaza, la rutina se planifica usando tu propio peso corporal o los elementos que tengas disponibles.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-pregunta" onclick="toggleFaq(this)">
+                    ¿Cómo se realiza el seguimiento? <span class="faq-icono">▼</span>
+                </button>
+                <div class="faq-respuesta">
+                    Tenemos contacto directo vía WhatsApp para resolver dudas sobre la técnica de los ejercicios, la alimentación y ajustar lo que haga falta para que no te estanques.
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="logo-footer">LUNA</div>
+            <div class="credits">Desarrollado por Luca Baldiviezo</div>
+        </footer>
+    </div>
+
+    <div class="modal-overlay" id="modal-testimonios" onclick="cerrarModalAfuera(event, 'modal-testimonios')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-tag">Testimonios</div>
+                    <div class="modal-titulo">Cambios reales</div>
+                    <div class="modal-subtitulo">¿Por qué no querer tu cuerpo soñado?.</div>
+                </div>
+                <button class="btn-cerrar" onclick="cerrarModal('modal-testimonios')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="producto-item">
+                    <div class="producto-imagen-wrapper">
+                        <div class="producto-imagen-placeholder">📸 [Imagen de cambios físicos]</div>
+                    </div>
+                    <div class="producto-detalles">
+                        <div class="producto-nombre">Mili</div>
+                        <div class="producto-badges">Antes • Después • Evolución</div>
+                        <p class="producto-descripcion">Si ellos pudieron, ¿por qué vos no?.</p>
+                        <div class="producto-footer-row">
+                            <span class="precio-tag">$15.000</span>
+                            <button class="btn-personalizar">Ver Cambio</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+      
+    <div class="modal-overlay" id="modal-planes" onclick="cerrarModalAfuera(event, 'modal-planes')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-tag">Planes de entrenamiento</div>
+                    <div class="modal-titulo">¿Estás listo para esto?</div>
+                    <div class="modal-subtitulo">Si estás dudando no quiero trabajar con vos.</div>
+                </div>
+                <button class="btn-cerrar" onclick="cerrarModal('modal-planes')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="producto-item">
+                    <div class="producto-imagen-wrapper">
+                        <div class="producto-imagen-placeholder">💪 [Asesoría Personalizada]</div>
+                    </div>
+                    <div class="producto-detalles">
+                        <div class="producto-nombre">Plan Mensual Integral</div>
+                        <div class="producto-badges">Rutina • Dieta • Seguimiento 24/7</div>
+                        <p class="producto-descripcion">Elegí el plan que más se amolde a tus objetivos y arranquemos a meterle mutación.</p>
+                        <div class="producto-footer-row">
+                            <span class="precio-tag">$15.000</span>
+                            <button class="btn-personalizar">Adquirir Plan</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para cambiar de tema (Claro / Oscuro)
+        function cambiarTema() {
+            const body = document.body;
+            const btn = document.getElementById('theme-btn');
+            
+            if (body.hasAttribute('data-theme')) {
+                body.removeAttribute('data-theme');
+                btn.innerText = '☀';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                btn.innerText = ' ⏾';
+            }
+        }
+
+        // Control de modales
+        function abrirModal(idModal) {
+            document.getElementById(idModal).classList.add('activo');
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        // Control de Acordeón FAQ
+        function toggleFaq(button) {
+            const item = button.parentElement;
+            item.classList.toggle('activo');
+        }
+
+        function cerrarModal(idModal) {
+            document.getElementById(idModal).classList.remove('activo');
+            document.body.style.overflow = 'auto';
+        }
+
+        function cerrarModalAfuera(event, idModal) {
+            if (event.target === document.getElementById(idModal)) {
+                cerrarModal(idModal);
+            }
+        }
+    </script>
+</body>
+</html>
